@@ -71,7 +71,19 @@ export const examApi = {
     }
   },
 
-  // Get specific exam with questions
+  // Get exam metadata only (fast - just question list without content)
+  getMetadata: async (year: number): Promise<ExamDetails> => {
+    try {
+      const response = await api.get(`/api/exams/${year}/metadata`)
+      return response.data
+    } catch (error) {
+      console.log(`Backend metadata unavailable for year ${year}, trying full data...`)
+      // Fallback to full data if metadata endpoint doesn't exist
+      return examApi.getDetails(year)
+    }
+  },
+
+  // Get specific exam with questions (heavy - full content)
   getDetails: async (year: number): Promise<ExamDetails> => {
     try {
       const response = await api.get(`/api/exams/${year}`)

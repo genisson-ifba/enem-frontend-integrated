@@ -5,6 +5,7 @@ import { AppState, Exam, ExamDetails, Question } from '@/types'
 interface AppStore extends AppState {
   // Actions
   loadExams: () => Promise<void>
+  loadExamMetadata: (year: number) => Promise<void>
   loadExamDetails: (year: number) => Promise<void>
   loadQuestion: (year: number, questionId: string) => Promise<void>
   setError: (error: string | null) => void
@@ -35,8 +36,23 @@ export const useAppStore = create<AppStore>((set, get) => ({
     }
   },
 
+  loadExamMetadata: async (year: number) => {
+    // Only run on client side - FAST loading for lists
+    if (typeof window === 'undefined') return
+    
+    set({ loading: true, error: null })
+    
+    const result = await withErrorHandling(() => examApi.getMetadata(year))
+    
+    if (result.error) {
+      set({ loading: false, error: result.error })
+    } else {
+      set({ loading: false, currentExam: result.data || null })
+    }
+  },
+
   loadExamDetails: async (year: number) => {
-    // Only run on client side
+    // Only run on client side - FULL loading (heavy)
     if (typeof window === 'undefined') return
     
     set({ loading: true, error: null })
